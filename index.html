@@ -241,23 +241,7 @@
                   linear-gradient(135deg, #7c3aed, #4f46e5) border-box;
       box-shadow: 0 0 60px rgba(124,58,237,0.2), 0 0 120px rgba(79,70,229,0.1);
     }
-    .orbit {
-      position: absolute; inset: -24px;
-      border-radius: 50%;
-      border: 1px dashed rgba(139,92,246,0.2);
-      animation: spin 18s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .orbit-dot {
-      position: absolute;
-      width: 10px; height: 10px;
-      background: #7c3aed;
-      border-radius: 50%;
-      box-shadow: 0 0 12px #7c3aed;
-    }
-    .orbit-dot:nth-child(1) { top: 0; left: 50%; transform: translate(-50%, -50%); }
-    .orbit-dot:nth-child(2) { bottom: 10%; left: 5%; transform: translate(-50%, 50%); }
-    .orbit-dot:nth-child(3) { bottom: 15%; right: 0; transform: translate(50%, 0); }
+
     .avatar-chip {
       position: absolute; bottom: 8px; right: -16px;
       background: linear-gradient(135deg, #7c3aed, #4f46e5);
@@ -572,13 +556,8 @@
       </div>
     </div>
     <div class="hero-right">
-      <div class="avatar-wrap">
+        <div class="avatar-wrap">
         <img src="profile_avatar.png" alt="Sri Vathsun AV" class="avatar-img"/>
-        <div class="orbit">
-          <div class="orbit-dot"></div>
-          <div class="orbit-dot"></div>
-          <div class="orbit-dot"></div>
-        </div>
         <div class="avatar-chip">AWS Certified</div>
       </div>
     </div>
