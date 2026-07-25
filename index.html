@@ -4,358 +4,1045 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="description" content="Sri Vathsun AV – AI & Data Engineering student, ML Developer, Full-Stack Builder."/>
-  <meta name="author" content="Sri Vathsun AV"/>
   <title>Sri Vathsun AV | Portfolio</title>
-  <link rel="stylesheet" href="style.css"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #080b14;
+      color: #e2e8f0;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    #cursor-dot {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: #a78bfa;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: normal;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 40px; height: 40px;
+      border: 2px solid rgba(167, 139, 250, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #cursor-glow {
+      position: fixed;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+      transition: all 0.05s linear;
+    }
+    body:hover #cursor-dot { opacity: 1; }
+    a:hover ~ #cursor-dot, button:hover ~ #cursor-dot { width: 16px; height: 16px; }
+
+    /* ── Dynamic BG Canvas ── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Noise Overlay ── */
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #080b14; }
+    ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 5px; }
+
+    /* ── Layout ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 10; }
+    section { padding: 100px 0; }
+    .alt-bg { background: rgba(15, 20, 35, 0.6); backdrop-filter: blur(2px); }
+
+    /* ── Navbar ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 18px 0;
+      transition: all 0.35s ease;
+    }
+    nav.scrolled {
+      background: rgba(8, 11, 20, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.12);
+      padding: 12px 0;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px; font-weight: 600;
+      background: linear-gradient(135deg, #a78bfa, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      color: #94a3b8; text-decoration: none;
+      font-size: 13.5px; font-weight: 500;
+      padding: 7px 15px; border-radius: 8px;
+      transition: all 0.25s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #e2e8f0; background: rgba(139,92,246,0.1); }
+    .nav-cta {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5) !important;
+      color: #fff !important; -webkit-text-fill-color: #fff !important;
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(124,58,237,0.3) !important; }
+    #menu-toggle {
+      display: none; background: none;
+      border: 1px solid rgba(139,92,246,0.3); border-radius: 8px;
+      padding: 7px; cursor: none;
+      flex-direction: column; gap: 4px;
+      width: 38px; height: 38px;
+      align-items: center; justify-content: center;
+    }
+    #menu-toggle span { display: block; width: 18px; height: 2px; background: #a78bfa; border-radius: 2px; }
+    #mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(8, 11, 20, 0.97);
+      backdrop-filter: blur(20px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    }
+    #mobile-menu.open { display: flex; }
+    #mobile-menu a { color: #e2e8f0; font-size: 22px; text-decoration: none; font-family: 'JetBrains Mono', monospace; }
+    #mobile-menu a:hover { color: #a78bfa; }
+
+    /* ── Hero ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative;
+      padding-top: 80px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px;
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 20px;
+      font-size: 12.5px;
+      color: #a78bfa;
+      margin-bottom: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      animation: fadeUp 0.6s ease both;
+    }
+    .pulse { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(74,222,128,0.4); } 50%{ box-shadow: 0 0 0 8px rgba(74,222,128,0); } }
+
+    .hero-name {
+      font-size: clamp(44px, 7vw, 78px);
+      font-weight: 800;
+      letter-spacing: -3px;
+      line-height: 1.0;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #f8fafc 0%, #c4b5fd 50%, #818cf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(15px, 2.5vw, 20px);
+      color: #a78bfa;
+      margin-bottom: 22px;
+      min-height: 28px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .typed-cursor { animation: blink 1s step-end infinite; }
+    @keyframes blink { 50%{ opacity: 0; } }
+    .hero-desc {
+      font-size: 16px;
+      color: #94a3b8;
+      line-height: 1.8;
+      max-width: 520px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp 0.6s 0.4s ease both; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff; text-decoration: none;
+      font-size: 14px; font-weight: 600;
+      padding: 12px 28px; border-radius: 30px;
+      transition: all 0.3s;
+      box-shadow: 0 8px 20px rgba(124,58,237,0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(124,58,237,0.4); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.04);
+      color: #e2e8f0; text-decoration: none;
+      font-size: 14px; font-weight: 600;
+      padding: 12px 28px; border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+
+    .hero-metrics {
+      display: flex; gap: 28px; margin-top: 44px;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+    .metric { text-align: center; }
+    .metric-num {
+      display: block; font-size: 28px; font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .metric-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 3px; }
+
+    /* ── Avatar ── */
+    .hero-right { display: flex; justify-content: center; animation: fadeRight 0.8s 0.3s ease both; }
+    .avatar-wrap { position: relative; width: 290px; height: 290px; }
+    .avatar-img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid transparent;
+      background: linear-gradient(#0f172a, #0f172a) padding-box,
+                  linear-gradient(135deg, #7c3aed, #4f46e5) border-box;
+      box-shadow: 0 0 60px rgba(124,58,237,0.2), 0 0 120px rgba(79,70,229,0.1);
+    }
+    .orbit {
+      position: absolute; inset: -24px;
+      border-radius: 50%;
+      border: 1px dashed rgba(139,92,246,0.2);
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .orbit-dot {
+      position: absolute;
+      width: 10px; height: 10px;
+      background: #7c3aed;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #7c3aed;
+    }
+    .orbit-dot:nth-child(1) { top: 0; left: 50%; transform: translate(-50%, -50%); }
+    .orbit-dot:nth-child(2) { bottom: 10%; left: 5%; transform: translate(-50%, 50%); }
+    .orbit-dot:nth-child(3) { bottom: 15%; right: 0; transform: translate(50%, 0); }
+    .avatar-chip {
+      position: absolute; bottom: 8px; right: -16px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff; font-size: 11px; font-weight: 600;
+      padding: 6px 14px; border-radius: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow: 0 6px 20px rgba(124,58,237,0.4);
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-7px); } }
+
+    /* ── Section Headers ── */
+    .section-header { margin-bottom: 48px; }
+    .section-tag { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #7c3aed; font-weight: 600; letter-spacing: 2px; display: block; margin-bottom: 8px; }
+    .section-title { font-size: clamp(26px, 4vw, 40px); font-weight: 700; letter-spacing: -1px; margin-bottom: 12px; }
+    .section-line { width: 50px; height: 3px; background: linear-gradient(135deg, #7c3aed, #4f46e5); border-radius: 3px; }
+    .section-sub { color: #64748b; font-size: 15px; max-width: 520px; margin-top: 10px; }
+
+    /* ── About ── */
+    .about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: start; }
+    .about-text p { color: #94a3b8; font-size: 15.5px; line-height: 1.85; margin-bottom: 18px; }
+    .about-text strong { color: #e2e8f0; }
+    .about-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px;
+      background: rgba(124,58,237,0.08);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 20px;
+      font-size: 12.5px; color: #a78bfa;
+      transition: all 0.25s;
+    }
+    .chip:hover { background: rgba(124,58,237,0.15); transform: translateY(-2px); }
+    .info-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 28px;
+    }
+    .info-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 13.5px; color: #94a3b8;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .icon { font-size: 18px; width: 24px; text-align: center; }
+    .info-row strong { color: #e2e8f0; }
+
+    /* ── Skills ── */
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .skill-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 24px;
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .skill-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .skill-card:hover { border-color: rgba(124,58,237,0.25); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.3), 0 0 30px rgba(124,58,237,0.08); }
+    .skill-card:hover::before { transform: scaleX(1); }
+    .skill-icon { font-size: 26px; margin-bottom: 12px; }
+    .skill-card h3 { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bottom: 12px; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag {
+      padding: 4px 11px;
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 14px;
+      font-size: 11.5px; color: #a78bfa; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .skill-tag:hover { background: rgba(99,102,241,0.2); }
+
+    /* ── Experience ── */
+    .exp-timeline { margin-top: 10px; }
+    .exp-item { display: flex; gap: 24px; }
+    .exp-dot-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 4px; }
+    .exp-dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #4f46e5); box-shadow: 0 0 14px rgba(124,58,237,0.5); }
+    .exp-line { width: 2px; flex: 1; background: linear-gradient(to bottom, #7c3aed, transparent); margin-top: 4px; min-height: 30px; }
+    .exp-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 26px; flex: 1;
+      transition: all 0.3s; margin-bottom: 24px;
+    }
+    .exp-card:hover { border-color: rgba(124,58,237,0.2); box-shadow: 0 0 30px rgba(124,58,237,0.08); }
+    .exp-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .exp-card h3 { font-size: 17px; font-weight: 700; }
+    .exp-company { font-size: 13.5px; color: #7c3aed; font-weight: 600; margin-top: 3px; }
+    .exp-date { font-size: 11.5px; color: #a78bfa; background: rgba(124,58,237,0.1); padding: 4px 12px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+    .exp-list { list-style: none; }
+    .exp-list li { color: #94a3b8; font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; line-height: 1.65; }
+    .exp-list li::before { content: '▸'; position: absolute; left: 0; color: #7c3aed; }
+    .exp-list strong { color: #e2e8f0; }
+
+    /* ── Projects ── */
+    .projects-grid { display: grid; grid-template-columns: 1fr; gap: 26px; }
+    .project-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px; overflow: hidden;
+      transition: all 0.3s;
+    }
+    .project-card:hover { border-color: rgba(124,58,237,0.25); transform: translateY(-4px); box-shadow: 0 14px 40px rgba(0,0,0,0.4), 0 0 40px rgba(124,58,237,0.08); }
+    .project-bar { display: flex; align-items: center; padding: 10px 18px; background: rgba(0,0,0,0.25); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .project-dots { display: flex; gap: 6px; }
+    .project-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .project-dots span:nth-child(1) { background: #ff5f57; }
+    .project-dots span:nth-child(2) { background: #febc2e; }
+    .project-dots span:nth-child(3) { background: #28c840; }
+    .project-filename { margin-left: auto; font-size: 12px; color: #475569; font-family: 'JetBrains Mono', monospace; }
+    .project-body { padding: 28px; }
+    .project-icon { font-size: 30px; margin-bottom: 12px; }
+    .project-body h3 { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+    .project-body p { font-size: 13.5px; color: #94a3b8; line-height: 1.75; margin-bottom: 14px; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .project-tag { padding: 4px 12px; background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.2); border-radius: 14px; font-size: 11.5px; color: #a78bfa; font-weight: 500; }
+    .project-points { list-style: none; margin-bottom: 18px; }
+    .project-points li { color: #94a3b8; font-size: 13.5px; padding: 3px 0 3px 16px; position: relative; line-height: 1.6; }
+    .project-points li::before { content: '▸'; position: absolute; left: 0; color: #7c3aed; }
+    .project-points strong { color: #e2e8f0; }
+    .project-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .project-link {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: #a78bfa; text-decoration: none;
+      font-size: 12.5px; font-weight: 600;
+      padding: 7px 16px;
+      border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 8px; transition: all 0.25s;
+    }
+    .project-link:hover { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.4); color: #fff; }
+
+    /* ── Education ── */
+    .edu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .edu-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 28px;
+      transition: all 0.3s;
+    }
+    .edu-card:hover { border-color: rgba(124,58,237,0.25); transform: translateY(-4px); box-shadow: 0 0 30px rgba(124,58,237,0.08); }
+    .edu-icon { font-size: 30px; margin-bottom: 14px; }
+    .edu-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .edu-school { font-size: 13.5px; color: #7c3aed; font-weight: 600; margin-bottom: 4px; }
+    .edu-year { font-size: 12.5px; color: #64748b; margin-bottom: 12px; }
+    .edu-badge {
+      display: inline-flex; padding: 5px 14px;
+      background: rgba(124,58,237,0.08);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 20px; font-size: 12.5px; font-weight: 600; color: #a78bfa;
+    }
+
+    /* ── Achievements ── */
+    .ach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 36px; }
+    .ach-card {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 18px;
+      display: flex; gap: 14px; align-items: flex-start;
+      transition: all 0.3s;
+    }
+    .ach-card:hover { border-color: rgba(124,58,237,0.25); transform: translateY(-3px); box-shadow: 0 0 25px rgba(124,58,237,0.08); }
+    .ach-icon { font-size: 24px; flex-shrink: 0; }
+    .ach-card strong { display: block; color: #e2e8f0; font-size: 13.5px; margin-bottom: 2px; }
+    .ach-card small { color: #64748b; font-size: 12px; }
+    .cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .cert-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 13px 16px;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; font-size: 12.5px; color: #94a3b8;
+      transition: all 0.25s; text-decoration: none;
+    }
+    .cert-card:hover { border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.05); color: #a78bfa; }
+    .cert-card span:first-child { font-size: 18px; flex-shrink: 0; }
+    .cert-card small { display: block; color: #7c3aed; font-size: 10px; margin-top: 2px; }
+
+    /* ── Contact ── */
+    .contact-wrap { max-width: 680px; margin: 0 auto; text-align: center; }
+    .contact-sub { color: #64748b; font-size: 15.5px; margin: 14px auto 38px; max-width: 480px; line-height: 1.7; }
+    .contact-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .contact-card {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      padding: 22px 26px;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; text-decoration: none; color: #94a3b8;
+      font-size: 12.5px; min-width: 120px;
+      transition: all 0.3s;
+    }
+    .contact-card:hover { border-color: rgba(124,58,237,0.35); color: #a78bfa; transform: translateY(-4px); box-shadow: 0 10px 30px rgba(124,58,237,0.12); }
+    .c-icon { font-size: 26px; }
+    .contact-card strong { color: #e2e8f0; font-size: 13px; }
+
+    /* ── Footer ── */
+    footer { text-align: center; padding: 26px 24px; border-top: 1px solid rgba(255,255,255,0.06); color: #475569; font-size: 13px; position: relative; z-index: 10; }
+    footer span { color: #a78bfa; }
+
+    /* ── Animations ── */
+    @keyframes fadeUp { from{ opacity:0; transform: translateY(30px); } to{ opacity:1; transform: translateY(0); } }
+    @keyframes fadeRight { from{ opacity:0; transform: translateX(40px); } to{ opacity:1; transform: translateX(0); } }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 36px; }
+      .hero-right { order: -1; }
+      .avatar-wrap { width: 200px; height: 200px; }
+      .hero-badge { justify-content: center; }
+      .hero-metrics { justify-content: center; gap: 20px; }
+      .hero-desc { margin: 0 auto 36px; }
+      .hero-btns { justify-content: center; }
+      .about-grid { grid-template-columns: 1fr; gap: 30px; }
+      .nav-links { display: none; }
+      #menu-toggle { display: flex; }
+      section { padding: 70px 0; }
+    }
+  </style>
 </head>
 <body>
-  <!-- Cursor Follower -->
-  <div id="cursor-glow"></div>
 
-  <!-- Navigation -->
-  <nav id="navbar">
-    <div class="container nav-inner">
-      <a href="#hero" class="nav-logo">&lt;SV/&gt;</a>
-      <div class="nav-links">
-        <a href="#about" data-section="about">about</a>
-        <a href="#skills" data-section="skills">skills</a>
-        <a href="#experience" data-section="experience">work</a>
-        <a href="#projects" data-section="projects">projects</a>
-        <a href="#education" data-section="education">edu</a>
-        <a href="#contact" data-section="contact" class="nav-cta">let's talk</a>
-      </div>
-      <button id="menu-toggle" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
+<!-- Custom Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-glow"></div>
+
+<!-- Dynamic Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#hero" class="nav-logo">&lt;SV/&gt;</a>
+    <div class="nav-links">
+      <a href="#about" data-section="about">about</a>
+      <a href="#skills" data-section="skills">skills</a>
+      <a href="#experience" data-section="experience">work</a>
+      <a href="#projects" data-section="projects">projects</a>
+      <a href="#education" data-section="education">edu</a>
+      <a href="#contact" data-section="contact" class="nav-cta">let's talk</a>
     </div>
-  </nav>
-
-  <!-- Mobile Menu -->
-  <div id="mobile-menu">
-    <a href="#about">about</a>
-    <a href="#skills">skills</a>
-    <a href="#experience">work</a>
-    <a href="#projects">projects</a>
-    <a href="#education">edu</a>
-    <a href="#contact">let's talk</a>
+    <button id="menu-toggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
   </div>
+</nav>
 
-  <!-- Hero -->
-  <section id="hero">
-    <canvas id="hero-canvas"></canvas>
-    <div class="container hero-grid">
-      <div class="hero-left">
-        <div class="hero-tag">
-          <span class="pulse-dot"></span>
-          <span>Open to opportunities</span>
-        </div>
-        <h1 class="hero-title">Sri Vathsun AV</h1>
-        <div class="hero-role-wrap">
-          <span class="role-text" id="typed-role"></span><span class="blinking-cursor">|</span>
-        </div>
-        <p class="hero-desc">Passionate Artificial Intelligence & Data Engineering student specializing in building scalable full-stack applications, intelligent ML systems, and cloud architectures.</p>
-        <div class="hero-ctas">
-          <a href="#contact" class="btn-primary-cta">Get in Touch</a>
-        </div>
-        <div class="hero-metrics">
-          <div class="metric"><span class="metric-val" data-target="8.35" data-decimal="true">0</span><span class="metric-label">CGPA</span></div>
-          <div class="metric"><span class="metric-val" data-target="150">0</span><span class="metric-label">LeetCode</span></div>
-          <div class="metric"><span class="metric-val" data-target="6">0</span><span class="metric-label">Certs</span></div>
-          <div class="metric"><span class="metric-val" data-target="3">0</span><span class="metric-label">Projects</span></div>
-        </div>
+<!-- Mobile Menu -->
+<div id="mobile-menu">
+  <a href="#about">about</a>
+  <a href="#skills">skills</a>
+  <a href="#experience">work</a>
+  <a href="#projects">projects</a>
+  <a href="#education">edu</a>
+  <a href="#contact">let's talk</a>
+</div>
+
+<!-- ─────────────────────────── HERO ─────────────────────────── -->
+<section id="hero">
+  <div class="container hero-grid">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="pulse"></span>
+        <span>Open to opportunities</span>
       </div>
-      <div class="hero-right">
-        <div class="avatar-container">
-          <img src="profile_avatar.png" alt="Sri Vathsun AV" class="avatar-img"/>
-          <div class="orbit-ring">
-            <div class="orbit-dot" style="--i:0"></div>
-            <div class="orbit-dot" style="--i:1"></div>
-            <div class="orbit-dot" style="--i:2"></div>
-          </div>
-          <div class="avatar-badge">AWS Certified</div>
+      <h1 class="hero-name">Sri Vathsun AV</h1>
+      <div class="hero-role">
+        <span id="typed-role"></span><span class="typed-cursor">|</span>
+      </div>
+      <p class="hero-desc">
+        Passionate <strong style="color:#e2e8f0">AI & Data Engineering</strong> student specializing in building scalable full-stack applications, intelligent ML systems, and cloud architectures. Always learning, always building.
+      </p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn-primary">View Projects →</a>
+        <a href="#contact" class="btn-secondary">Get in Touch</a>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric">
+          <span class="metric-num" data-target="8.35" data-decimal="true">0</span>
+          <span class="metric-label">CGPA</span>
+        </div>
+        <div class="metric">
+          <span class="metric-num" data-target="150">0</span>
+          <span class="metric-label">LeetCode</span>
+        </div>
+        <div class="metric">
+          <span class="metric-num" data-target="6">0</span>
+          <span class="metric-label">Certs</span>
+        </div>
+        <div class="metric">
+          <span class="metric-num" data-target="3">0</span>
+          <span class="metric-label">Projects</span>
         </div>
       </div>
     </div>
-    <a href="#about" class="scroll-hint">
-      <span>scroll</span>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-    </a>
-  </section>
-
-  <!-- About -->
-  <section id="about" class="section">
-    <div class="container">
-      <div class="section-header reveal-up">
-        <span class="section-num">01</span>
-        <h2 class="section-title">About Me</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="about-layout">
-        <div class="about-text reveal-up">
-          <p>I'm a B.Tech <strong>Artificial Intelligence & Data Engineering</strong> student at PSNA College of Engineering & Technology (CGPA: 8.35). With a strong foundation in Python, Java, Data Structures, OOP, DBMS, Computer Networks, and Operating Systems, I am passionate about software development and problem solving.</p>
-          <p>I have solved <strong>150+ problems on LeetCode</strong> and have hands-on experience building academic and AI-assisted projects. During my internship at EdiGlobe, I reduced model error by ~12% through systematic feature engineering, and I am actively seeking Software Engineering and Web Development internship opportunities.</p>
-          <div class="about-tags">
-            <span class="chip">🤖 Machine Learning</span>
-            <span class="chip">👁️ Computer Vision</span>
-            <span class="chip">🌐 Full-Stack Dev</span>
-            <span class="chip">📊 Data Analytics</span>
-            <span class="chip">☁️ Cloud (AWS)</span>
-          </div>
+    <div class="hero-right">
+      <div class="avatar-wrap">
+        <img src="profile_avatar.png" alt="Sri Vathsun AV" class="avatar-img"/>
+        <div class="orbit">
+          <div class="orbit-dot"></div>
+          <div class="orbit-dot"></div>
+          <div class="orbit-dot"></div>
         </div>
-        <div class="about-card reveal-up">
-          <div class="info-row"><span class="info-icon">📍</span><div><strong>Location</strong><br/>Dindigul, Tamil Nadu</div></div>
-          <div class="info-row"><span class="info-icon">📧</span><div><strong>Email</strong><br/>srivathsunav@gmail.com</div></div>
-          <div class="info-row"><span class="info-icon">📱</span><div><strong>Phone</strong><br/>+91 8608261990</div></div>
-          <div class="info-row"><span class="info-icon">🎓</span><div><strong>Degree</strong><br/>B.Tech AI & Data Eng (2023–2027)</div></div>
-          <div class="info-row"><span class="info-icon">🏆</span><div><strong>CGPA</strong><br/>8.35 / 10.0 (6th Semester)</div></div>
-          <div class="info-row"><span class="info-icon">💼</span><div><strong>Status</strong><br/>Seeking ML / SWE Internship</div></div>
-        </div>
+        <div class="avatar-chip">AWS Certified</div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Skills -->
-  <section id="skills" class="section alt-bg">
-    <div class="container">
-      <div class="section-header reveal-up">
-        <span class="section-num">02</span>
-        <h2 class="section-title">Tech Stack</h2>
-        <div class="section-line"></div>
+<!-- ─────────────────────────── ABOUT ─────────────────────────── -->
+<section id="about" class="alt-bg">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// 01</span>
+      <h2 class="section-title">About Me</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm a B.Tech <strong>Artificial Intelligence & Data Engineering</strong> student at PSNA College of Engineering & Technology (CGPA: 8.35). With a strong foundation in Python, Java, Data Structures, OOP, DBMS, Computer Networks, and Operating Systems, I am passionate about software development and problem solving.</p>
+        <p>I have solved <strong>150+ problems on LeetCode</strong> and have hands-on experience building academic and AI-assisted projects. During my internship at <strong>EdiGlobe</strong>, I reduced model error by ~12% through systematic feature engineering, and I am actively seeking Software Engineering and Web Development internship opportunities.</p>
+        <div class="about-chips">
+          <span class="chip">🤖 Machine Learning</span>
+          <span class="chip">👁️ Computer Vision</span>
+          <span class="chip">🌐 Full-Stack Dev</span>
+          <span class="chip">📊 Data Analytics</span>
+          <span class="chip">☁️ Cloud (AWS)</span>
+        </div>
       </div>
-      <p class="section-sub reveal-up">Tools and technologies I use to build intelligent, scalable solutions.</p>
-      <div class="skills-mosaic">
-        <div class="skill-tile reveal-up" data-category="lang">
-          <div class="tile-icon">🐍</div>
-          <h3>Languages</h3>
-          <div class="tile-tags"><span>Python</span><span>Java</span><span>JavaScript</span><span>HTML</span><span>CSS</span></div>
-        </div>
-        <div class="skill-tile reveal-up" data-category="ml">
-          <div class="tile-icon">🤖</div>
-          <h3>ML / AI</h3>
-          <div class="tile-tags"><span>scikit-learn</span><span>TensorFlow</span><span>OpenCV</span><span>EDA</span><span>Classification</span><span>Regression</span><span>Feature Engineering</span></div>
-        </div>
-        <div class="skill-tile reveal-up" data-category="web">
-          <div class="tile-icon">🌐</div>
-          <h3>Web Development</h3>
-          <div class="tile-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>ReactJS</span><span>Flask</span><span>REST APIs</span></div>
-        </div>
-        <div class="skill-tile reveal-up" data-category="db">
-          <div class="tile-icon">🗄️</div>
-          <h3>Databases</h3>
-          <div class="tile-tags"><span>MySQL</span><span>MongoDB</span></div>
-        </div>
-        <div class="skill-tile reveal-up" data-category="core">
-          <div class="tile-icon">🧩</div>
-          <h3>Core Concepts</h3>
-          <div class="tile-tags"><span>OOP</span><span>DSA</span><span>Computer Networks</span><span>Operating Systems</span></div>
-        </div>
-        <div class="skill-tile reveal-up" data-category="tools">
-          <div class="tile-icon">🛠️</div>
-          <h3>Tools & Cloud</h3>
-          <div class="tile-tags"><span>Git</span><span>GitHub</span><span>VSCode</span><span>AWS (S3, EC2, Lambda, Glue, Redshift, IAM)</span></div>
-        </div>
+      <div class="info-card reveal">
+        <div class="info-row"><span class="icon">📍</span><div><strong>Location</strong><br/>Dindigul, Tamil Nadu</div></div>
+        <div class="info-row"><span class="icon">📧</span><div><strong>Email</strong><br/>srivathsunav@gmail.com</div></div>
+        <div class="info-row"><span class="icon">📱</span><div><strong>Phone</strong><br/>+91 8608261990</div></div>
+        <div class="info-row"><span class="icon">🎓</span><div><strong>Degree</strong><br/>B.Tech AI & Data Eng (2023–2027)</div></div>
+        <div class="info-row"><span class="icon">🏆</span><div><strong>CGPA</strong><br/>8.35 / 10.0 (6th Semester)</div></div>
+        <div class="info-row"><span class="icon">💼</span><div><strong>Status</strong><br/>Seeking ML / SWE Internship</div></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Experience -->
-  <section id="experience" class="section">
-    <div class="container">
-      <div class="section-header reveal-up">
-        <span class="section-num">03</span>
-        <h2 class="section-title">Experience</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="exp-timeline">
-        <div class="exp-node reveal-up">
-          <div class="exp-dot-wrap"><div class="exp-dot"></div><div class="exp-line-down"></div></div>
-          <div class="exp-content">
-            <div class="exp-top">
-              <div>
-                <h3>Artificial Intelligence Intern</h3>
-                <p class="exp-company">📍 EdiGlobe · Remote</p>
-              </div>
-              <span class="exp-date">Aug 2025 – Sep 2025</span>
+<!-- ─────────────────────────── SKILLS ─────────────────────────── -->
+<section id="skills">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// 02</span>
+      <h2 class="section-title">Tech Stack</h2>
+      <div class="section-line"></div>
+      <p class="section-sub">Tools and technologies I use to build intelligent, scalable solutions.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal"><div class="skill-icon">🐍</div><h3>Languages</h3><div class="skill-tags"><span class="skill-tag">Python</span><span class="skill-tag">Java</span><span class="skill-tag">JavaScript</span><span class="skill-tag">HTML</span><span class="skill-tag">CSS</span></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🤖</div><h3>ML / AI</h3><div class="skill-tags"><span class="skill-tag">scikit-learn</span><span class="skill-tag">TensorFlow</span><span class="skill-tag">OpenCV</span><span class="skill-tag">YOLOv8</span><span class="skill-tag">Whisper AI</span><span class="skill-tag">BART</span></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🌐</div><h3>Web Development</h3><div class="skill-tags"><span class="skill-tag">HTML</span><span class="skill-tag">CSS</span><span class="skill-tag">JavaScript</span><span class="skill-tag">ReactJS</span><span class="skill-tag">Flask</span><span class="skill-tag">REST APIs</span></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🗄️</div><h3>Databases</h3><div class="skill-tags"><span class="skill-tag">MySQL</span><span class="skill-tag">MongoDB</span><span class="skill-tag">PostgreSQL</span></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">🧩</div><h3>Core Concepts</h3><div class="skill-tags"><span class="skill-tag">OOP</span><span class="skill-tag">DSA</span><span class="skill-tag">DBMS</span><span class="skill-tag">Computer Networks</span><span class="skill-tag">Operating Systems</span></div></div>
+      <div class="skill-card reveal"><div class="skill-icon">☁️</div><h3>Tools & Cloud</h3><div class="skill-tags"><span class="skill-tag">Git</span><span class="skill-tag">GitHub</span><span class="skill-tag">VSCode</span><span class="skill-tag">AWS (S3, EC2, Lambda, Glue, Redshift, IAM)</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── EXPERIENCE ─────────────────────────── -->
+<section id="experience" class="alt-bg">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// 03</span>
+      <h2 class="section-title">Experience</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="exp-timeline">
+      <div class="exp-item reveal">
+        <div class="exp-dot-col">
+          <div class="exp-dot"></div>
+          <div class="exp-line"></div>
+        </div>
+        <div class="exp-card">
+          <div class="exp-header">
+            <div>
+              <h3>Artificial Intelligence Intern</h3>
+              <p class="exp-company">📍 EdiGlobe · Remote</p>
             </div>
-            <ul class="exp-list">
-              <li>Trained and evaluated classification & regression models using scikit-learn and TensorFlow, achieving <strong>85%+ accuracy</strong> across 3 project datasets through systematic hyperparameter tuning.</li>
-              <li>Performed end-to-end EDA and feature engineering on 10K+ row datasets, reducing model error by <strong>~12%</strong> via outlier handling and feature selection.</li>
-              <li>Assessed model performance using accuracy, precision, recall, F1-score, and confusion matrices, producing comparison reports that guided team model selection decisions.</li>
-              <li>Collaborated with the AI team on 2 project-based implementations, exploring CNN and ensemble methods for real-world classification tasks.</li>
-            </ul>
+            <span class="exp-date">Aug 2025 – Sep 2025</span>
           </div>
+          <ul class="exp-list">
+            <li>Trained and evaluated classification & regression models using scikit-learn and TensorFlow, achieving <strong>85%+ accuracy</strong> across 3 project datasets through systematic hyperparameter tuning.</li>
+            <li>Performed end-to-end EDA and feature engineering on 10K+ row datasets, reducing model error by <strong>~12%</strong> via outlier handling and feature selection.</li>
+            <li>Assessed model performance using accuracy, precision, recall, F1-score, and confusion matrices, producing comparison reports that guided team model selection decisions.</li>
+            <li>Collaborated with the AI team on 2 project-based implementations, exploring CNN and ensemble methods for real-world classification tasks.</li>
+          </ul>
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Projects -->
-  <section id="projects" class="section alt-bg">
-    <div class="container">
-      <div class="section-header reveal-up">
-        <span class="section-num">04</span>
-        <h2 class="section-title">Projects</h2>
-        <div class="section-line"></div>
-      </div>
-      <p class="section-sub reveal-up">Production-style projects solving real-world problems with AI and full-stack engineering.</p>
-      <div class="project-stack-layout">
+<!-- ─────────────────────────── PROJECTS ─────────────────────────── -->
+<section id="projects">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// 04</span>
+      <h2 class="section-title">Projects</h2>
+      <div class="section-line"></div>
+      <p class="section-sub">Production-style projects solving real-world problems with AI and full-stack engineering.</p>
+    </div>
+    <div class="projects-grid">
 
-        <div class="project-window reveal-up">
-          <div class="window-bar">
-            <div class="window-dots"><span></span><span></span><span></span></div>
-            <span class="window-title">smart-queue.js</span>
+      <!-- Project 1 -->
+      <div class="project-card reveal">
+        <div class="project-bar">
+          <div class="project-dots"><span></span><span></span><span></span></div>
+          <span class="project-filename">smart-queue.js</span>
+        </div>
+        <div class="project-body">
+          <div class="project-icon">🎯</div>
+          <h3>SmartQueue – Intelligent Queue Management System</h3>
+          <p>Real-time queue detection using YOLOv8 and FFmpeg to count people across custom polygon zones in video/image feeds. Full-stack dashboard with live WebSocket updates.</p>
+          <div class="project-tags">
+            <span class="project-tag">React</span><span class="project-tag">TypeScript</span><span class="project-tag">Node.js</span><span class="project-tag">PostgreSQL</span><span class="project-tag">YOLOv8</span><span class="project-tag">WebSockets</span>
           </div>
-          <div class="window-body">
-            <div class="proj-icon">🎯</div>
-            <h3>SmartQueue – Intelligent Queue Management System</h3>
-            <p>Real-time queue detection using YOLOv8 and FFmpeg to count people across custom polygon zones in video/image feeds. Built a full-stack dashboard featuring real-time WebSocket updates and smart queue routing.</p>
-            <div class="proj-tags"><span>React</span><span>TypeScript</span><span>Node.js</span><span>PostgreSQL</span><span>YOLOv8</span><span>WebSockets</span></div>
-            <ul class="proj-highlights">
-              <li>Built a full-stack app with React, TypeScript, Node.js, and PostgreSQL, using WebSockets to push live detection updates</li>
-              <li>Designed a smart routing algorithm using centroid-based proximity and wait-time estimation to recommend the shortest queue in real time</li>
-              <li>Implemented a multilingual TTS announcement system supporting 10 Indian regional languages</li>
-            </ul>
-            <a href="https://github.com/sri-vathsun/QueueGuidance" target="_blank" class="proj-link">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-              View on GitHub
+          <ul class="project-points">
+            <li>Built full-stack app using WebSockets to push live detection updates to the dashboard</li>
+            <li>Designed smart routing algorithm using centroid-based proximity and wait-time estimation</li>
+            <li>Implemented multilingual TTS system supporting <strong>10 Indian regional languages</strong></li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/sri-vathsun/QueueGuidance" target="_blank" class="project-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+              GitHub
             </a>
           </div>
         </div>
+      </div>
 
-        <div class="project-window reveal-up">
-          <div class="window-bar">
-            <div class="window-dots"><span></span><span></span><span></span></div>
-            <span class="window-title">second-brain-os.js</span>
-          </div>
-          <div class="window-body">
-            <div class="proj-icon">🧠</div>
-            <h3>Second Brain OS – AI-Powered Digital Memory Platform</h3>
-            <p>Full-stack AI knowledge management app using Next.js 16, FastAPI (Python), and PostgreSQL, deployed end-to-end on Vercel and Render with CI/CD via GitHub.</p>
-            <div class="proj-tags"><span>Next.js 16</span><span>FastAPI</span><span>PostgreSQL</span><span>Whisper AI</span><span>BART</span><span>React Flow</span></div>
-            <ul class="proj-highlights">
-              <li>Integrated Hugging Face Whisper AI for real-time voice-to-text transcription and BART model for one-click AI summarization of notes via the Inference API</li>
-              <li>Designed a live knowledge graph using React Flow that auto-maps connections between notes, and implemented a spaced repetition engine with an exponential decay algorithm</li>
-              <li>Developed JWT-based authentication with bcrypt password hashing, secure protected REST API endpoints, and environment-based CORS configuration</li>
-            </ul>
-            <div class="proj-links">
-              <a href="https://github.com/sri-vathsun/Second-Brain-OS" target="_blank" class="proj-link">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-                View on GitHub
-              </a>
-              <a href="https://second-brain-os-ecru.vercel.app/" target="_blank" class="proj-link">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:2px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                Live Demo
-              </a>
-            </div>
-          </div>
+      <!-- Project 2 -->
+      <div class="project-card reveal">
+        <div class="project-bar">
+          <div class="project-dots"><span></span><span></span><span></span></div>
+          <span class="project-filename">second-brain-os.js</span>
         </div>
-
-        <div class="project-window reveal-up">
-          <div class="window-bar">
-            <div class="window-dots"><span></span><span></span><span></span></div>
-            <span class="window-title">ml-suite.py</span>
+        <div class="project-body">
+          <div class="project-icon">🧠</div>
+          <h3>Second Brain OS – AI-Powered Digital Memory Platform</h3>
+          <p>Full-stack AI knowledge management app using Next.js 16, FastAPI (Python), and PostgreSQL, deployed end-to-end on Vercel and Render with CI/CD via GitHub.</p>
+          <div class="project-tags">
+            <span class="project-tag">Next.js 16</span><span class="project-tag">FastAPI</span><span class="project-tag">PostgreSQL</span><span class="project-tag">Whisper AI</span><span class="project-tag">BART</span><span class="project-tag">React Flow</span>
           </div>
-          <div class="window-body">
-            <div class="proj-icon">🧠</div>
-            <h3>ML Classification & Regression Suite <span class="internship-badge">Internship</span></h3>
-            <p>End-to-end ML pipeline built during the EdiGlobe AI internship. Includes data preprocessing, feature engineering, model training, hyperparameter tuning, and performance evaluation — achieving 85%+ accuracy on real-world datasets.</p>
-            <div class="proj-tags"><span>Python</span><span>scikit-learn</span><span>TensorFlow</span><span>Pandas</span><span>CNN</span><span>Random Forest</span></div>
-            <ul class="proj-highlights">
-              <li><strong>85%+ accuracy</strong> across 3 project datasets via hyperparameter tuning</li>
-              <li>Reduced model error by <strong>~12%</strong> through EDA & feature engineering</li>
-              <li>Evaluated with accuracy, precision, recall, F1-score & confusion matrices</li>
-            </ul>
-            <a href="https://github.com/sri-vathsun/majorproject" target="_blank" class="proj-link">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-              View on GitHub
+          <ul class="project-points">
+            <li>Integrated Hugging Face Whisper AI for real-time voice-to-text and BART for <strong>one-click AI summarization</strong></li>
+            <li>Designed live knowledge graph using React Flow with spaced repetition engine using exponential decay algorithm</li>
+            <li>Developed JWT-based authentication with bcrypt password hashing and secure REST API endpoints</li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/sri-vathsun/Second-Brain-OS" target="_blank" class="project-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+              GitHub
+            </a>
+            <a href="https://second-brain-os-ecru.vercel.app/" target="_blank" class="project-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Live Demo
             </a>
           </div>
         </div>
-
       </div>
-    </div>
-  </section>
 
-  <!-- Education -->
-  <section id="education" class="section">
-    <div class="container">
-      <div class="section-header reveal-up">
-        <span class="section-num">05</span>
-        <h2 class="section-title">Education</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="edu-cards">
-        <div class="edu-card reveal-up">
-          <div class="edu-icon">🎓</div>
-          <h3>B.Tech — AI & Data Engineering</h3>
-          <p class="edu-school">PSNA College of Engineering & Technology</p>
-          <p class="edu-meta">2023 – 2027 · Dindigul, Tamil Nadu</p>
-          <span class="edu-badge">⭐ CGPA: 8.35 · 6th Semester</span>
+      <!-- Project 3 -->
+      <div class="project-card reveal">
+        <div class="project-bar">
+          <div class="project-dots"><span></span><span></span><span></span></div>
+          <span class="project-filename">ml-suite.py</span>
         </div>
-        <div class="edu-card reveal-up">
-          <div class="edu-icon">🏫</div>
-          <h3>HSC — Class 12</h3>
-          <p class="edu-school">MSP Solai Nadar Memorial HSS</p>
-          <p class="edu-meta">2023 · Dindigul, Tamil Nadu</p>
-          <span class="edu-badge">📊 Score: 85%</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Achievements -->
-  <section id="achievements" class="section alt-bg">
-    <div class="container">
-      <div class="section-header reveal-up">
-        <span class="section-num">06</span>
-        <h2 class="section-title">Achievements & Certs</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="ach-grid">
-        <div class="ach-card reveal-up"><span class="ach-icon">☁️</span><div><strong>AWS Summit Champion</strong><br/><small>Active Participant · 2025</small></div></div>
-        <div class="ach-card reveal-up"><span class="ach-icon">💻</span><div><strong>150+ LeetCode Problems</strong><br/><small>Consistent competitive coding</small></div></div>
-        <div class="ach-card reveal-up"><span class="ach-icon">🥈</span><div><strong>2nd Prize — Code Scramble</strong><br/><small>Logic & time-bound competitive coding · PSNA 2025</small></div></div>
-        <div class="ach-card reveal-up"><span class="ach-icon">🎬</span><div><strong>4th Prize — Short Film</strong><br/><small>Creative Media · PSNA 2025</small></div></div>
-      </div>
-      <div class="cert-grid">
-        <a href="https://www.credly.com/badges/18be0910-3be6-4cf1-831d-2b9c63d20861/public_url" target="_blank" class="cert-card reveal-up"><span>☁️</span>AWS Data Engineer – Associate <small>View Badge ↗</small></a>
-        <div class="cert-card reveal-up"><span>🤖</span>IBM AI Fundamentals</div>
-        <div class="cert-card reveal-up"><span>📊</span>Simplilearn Data Analytics</div>
-        <div class="cert-card reveal-up"><span>🐍</span>Python — GeeksForGeeks</div>
-        <div class="cert-card reveal-up"><span>💬</span>Prompt Engineering — Great Learning</div>
-        <div class="cert-card reveal-up"><span>🐙</span>GitHub Foundations — DataCamp</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section id="contact" class="section">
-    <div class="container">
-      <div class="contact-wrap">
-        <div class="section-header reveal-up" style="text-align:center">
-          <span class="section-num">07</span>
-          <h2 class="section-title">Let's Connect</h2>
-          <div class="section-line" style="margin:0 auto"></div>
-        </div>
-        <p class="contact-sub reveal-up">I'm actively looking for Software Engineer / ML internship or entry-level roles. My inbox is always open!</p>
-        <div class="contact-grid reveal-up">
-          <a href="mailto:srivathsunav@gmail.com" class="contact-card" id="email-link"><span class="c-icon">📧</span><strong>Email</strong><span>srivathsunav@gmail.com</span></a>
-          <a href="tel:+918608261990" class="contact-card" id="phone-link"><span class="c-icon">📱</span><strong>Phone</strong><span>+91 8608261990</span></a>
-          <a href="https://www.linkedin.com/in/srivathsun-av-733238280/" target="_blank" class="contact-card" id="linkedin-link"><span class="c-icon">💼</span><strong>LinkedIn</strong><span>srivathsun-av</span></a>
-          <a href="https://github.com/sri-vathsun" target="_blank" class="contact-card" id="github-link"><span class="c-icon">🐙</span><strong>GitHub</strong><span>@sri-vathsun</span></a>
-          <a href="https://leetcode.com/u/srivathsun-av/" target="_blank" class="contact-card" id="leetcode-link"><span class="c-icon">🧩</span><strong>LeetCode</strong><span>150+ Problems</span></a>
+        <div class="project-body">
+          <div class="project-icon">📊</div>
+          <h3>ML Classification & Regression Suite <span style="font-size:11px;color:#7c3aed;background:rgba(124,58,237,0.1);padding:2px 9px;border-radius:10px;margin-left:6px;">Internship</span></h3>
+          <p>End-to-end ML pipeline built during the EdiGlobe AI internship. Includes data preprocessing, feature engineering, model training, hyperparameter tuning, and performance evaluation.</p>
+          <div class="project-tags">
+            <span class="project-tag">Python</span><span class="project-tag">scikit-learn</span><span class="project-tag">TensorFlow</span><span class="project-tag">Pandas</span><span class="project-tag">CNN</span><span class="project-tag">Random Forest</span>
+          </div>
+          <ul class="project-points">
+            <li><strong>85%+ accuracy</strong> across 3 project datasets via hyperparameter tuning</li>
+            <li>Reduced model error by <strong>~12%</strong> through EDA & feature engineering</li>
+            <li>Evaluated with accuracy, precision, recall, F1-score & confusion matrices</li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/sri-vathsun/majorproject" target="_blank" class="project-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
+
     </div>
-  </section>
+  </div>
+</section>
 
-  <footer>
-    <p>Designed & Built with <span class="heart">♥</span> by <span>Sri Vathsun AV</span> · 2025</p>
-  </footer>
+<!-- ─────────────────────────── EDUCATION ─────────────────────────── -->
+<section id="education" class="alt-bg">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// 05</span>
+      <h2 class="section-title">Education</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <div class="edu-icon">🎓</div>
+        <h3>B.Tech — AI & Data Engineering</h3>
+        <p class="edu-school">PSNA College of Engineering & Technology</p>
+        <p class="edu-year">2023 – 2027 · Dindigul, Tamil Nadu</p>
+        <span class="edu-badge">⭐ CGPA: 8.35 · 6th Semester</span>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-icon">🏫</div>
+        <h3>HSC — Class 12</h3>
+        <p class="edu-school">MSP Solai Nadar Memorial HSS</p>
+        <p class="edu-year">2023 · Dindigul, Tamil Nadu</p>
+        <span class="edu-badge">📊 Score: 85%</span>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <script src="script.js"></script>
+<!-- ─────────────────────────── ACHIEVEMENTS ─────────────────────────── -->
+<section id="achievements">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-tag">// 06</span>
+      <h2 class="section-title">Achievements & Certs</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="ach-grid">
+      <div class="ach-card reveal"><span class="ach-icon">☁️</span><div><strong>AWS Summit Champion</strong><small>Active Participant · 2025</small></div></div>
+      <div class="ach-card reveal"><span class="ach-icon">💻</span><div><strong>150+ LeetCode Problems</strong><small>Consistent competitive coding</small></div></div>
+      <div class="ach-card reveal"><span class="ach-icon">🥈</span><div><strong>2nd Prize — Code Scramble</strong><small>Logic & time-bound competitive coding · PSNA 2025</small></div></div>
+      <div class="ach-card reveal"><span class="ach-icon">🎬</span><div><strong>4th Prize — Short Film</strong><small>Creative Media · PSNA 2025</small></div></div>
+    </div>
+    <div class="cert-grid">
+      <a href="https://www.credly.com/badges/18be0910-3be6-4cf1-831d-2b9c63d20861/public_url" target="_blank" class="cert-card reveal"><span>☁️</span><div>AWS Data Engineer – Associate<small>View Badge ↗</small></div></a>
+      <div class="cert-card reveal"><span>🤖</span><div>IBM AI Fundamentals</div></div>
+      <div class="cert-card reveal"><span>📊</span><div>Simplilearn Data Analytics</div></div>
+      <div class="cert-card reveal"><span>🐍</span><div>Python — GeeksForGeeks</div></div>
+      <div class="cert-card reveal"><span>💬</span><div>Prompt Engineering — Great Learning</div></div>
+      <div class="cert-card reveal"><span>🐙</span><div>GitHub Foundations — DataCamp</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── CONTACT ─────────────────────────── -->
+<section id="contact" class="alt-bg">
+  <div class="container">
+    <div class="contact-wrap">
+      <div class="section-header reveal" style="text-align:center">
+        <span class="section-tag" style="text-align:center;display:block">// 07</span>
+        <h2 class="section-title">Let's Connect</h2>
+        <div class="section-line" style="margin:0 auto"></div>
+      </div>
+      <p class="contact-sub reveal">I'm actively looking for Software Engineer / ML internship or entry-level roles. My inbox is always open!</p>
+      <div class="contact-grid reveal">
+        <a href="mailto:srivathsunav@gmail.com" class="contact-card"><span class="c-icon">📧</span><strong>Email</strong><span>srivathsunav@gmail.com</span></a>
+        <a href="tel:+918608261990" class="contact-card"><span class="c-icon">📱</span><strong>Phone</strong><span>+91 8608261990</span></a>
+        <a href="https://www.linkedin.com/in/srivathsun-av-733238280/" target="_blank" class="contact-card"><span class="c-icon">💼</span><strong>LinkedIn</strong><span>srivathsun-av</span></a>
+        <a href="https://github.com/sri-vathsun" target="_blank" class="contact-card"><span class="c-icon">🐙</span><strong>GitHub</strong><span>@sri-vathsun</span></a>
+        <a href="https://leetcode.com/u/srivathsun-av/" target="_blank" class="contact-card"><span class="c-icon">🧩</span><strong>LeetCode</strong><span>150+ Problems</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Designed & Built with <span>♥</span> by <span>Sri Vathsun AV</span> · 2025</p>
+</footer>
+
+<script>
+/* ── Cursor ── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+const glow = document.getElementById('cursor-glow');
+let mx = -200, my = -200, rx = -200, ry = -200;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+  glow.style.left = mx + 'px'; glow.style.top = my + 'px';
+});
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .skill-card, .project-card, .contact-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    dot.style.width = '18px'; dot.style.height = '18px'; dot.style.background = '#c4b5fd';
+    ring.style.width = '56px'; ring.style.height = '56px'; ring.style.borderColor = 'rgba(167,139,250,0.7)';
+  });
+  el.addEventListener('mouseleave', () => {
+    dot.style.width = '10px'; dot.style.height = '10px'; dot.style.background = '#a78bfa';
+    ring.style.width = '40px'; ring.style.height = '40px'; ring.style.borderColor = 'rgba(167,139,250,0.5)';
+  });
+});
+
+/* ── Dynamic Background Canvas ── */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+let mouse = { x: 0.5, y: 0.5 };
+let targetMouse = { x: 0.5, y: 0.5 };
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+document.addEventListener('mousemove', e => {
+  targetMouse.x = e.clientX / window.innerWidth;
+  targetMouse.y = e.clientY / window.innerHeight;
+});
+
+// Floating orbs
+const orbs = [
+  { x: 0.2, y: 0.2, r: 320, color: [124, 58, 237], speed: 0.0004 },
+  { x: 0.8, y: 0.7, r: 280, color: [79, 70, 229], speed: 0.0006 },
+  { x: 0.5, y: 0.9, r: 260, color: [139, 92, 246], speed: 0.0005 },
+  { x: 0.1, y: 0.8, r: 200, color: [99, 102, 241], speed: 0.0007 },
+];
+
+let t = 0;
+function drawBg() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Smooth mouse tracking
+  mouse.x += (targetMouse.x - mouse.x) * 0.03;
+  mouse.y += (targetMouse.y - mouse.y) * 0.03;
+
+  // Deep background
+  ctx.fillStyle = '#080b14';
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(139,92,246,0.04)';
+  ctx.lineWidth = 1;
+  const step = 60;
+  for (let x = 0; x < W; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Mouse-reactive glow blobs
+  orbs.forEach((orb, i) => {
+    const ox = orb.x + Math.sin(t * orb.speed * 1000 + i) * 0.08 + (mouse.x - 0.5) * 0.15;
+    const oy = orb.y + Math.cos(t * orb.speed * 1000 + i * 1.3) * 0.06 + (mouse.y - 0.5) * 0.12;
+    const px = ox * W, py = oy * H;
+    const radius = orb.r + Math.sin(t * 0.001 + i) * 40;
+
+    const grad = ctx.createRadialGradient(px, py, 0, px, py, radius);
+    grad.addColorStop(0, `rgba(${orb.color.join(',')}, 0.12)`);
+    grad.addColorStop(0.5, `rgba(${orb.color.join(',')}, 0.05)`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Cursor reactive highlight
+  const cx = mouse.x * W, cy = mouse.y * H;
+  const cursorGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 250);
+  cursorGrad.addColorStop(0, 'rgba(139,92,246,0.08)');
+  cursorGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cursorGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  t++;
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* ── Navbar scroll ── */
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+/* ── Mobile menu ── */
+const menuToggle = document.getElementById('menu-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+menuToggle.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+/* ── Active nav link ── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a[data-section]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 160) current = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.dataset.section === current));
+});
+
+/* ── Smooth scroll ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+
+/* ── Typing effect ── */
+const roles = [
+  'AI & Data Engineering Student',
+  'ML Developer & Model Builder',
+  'Full-Stack Web Developer',
+  'Python Enthusiast',
+  'AWS Certified Engineer'
+];
+const el = document.getElementById('typed-role');
+let ri = 0, ci = 0, deleting = false;
+function typeRole() {
+  const cur = roles[ri];
+  el.textContent = deleting ? cur.substring(0, ci--) : cur.substring(0, ci++);
+  let delay = deleting ? 35 : 75;
+  if (!deleting && ci > cur.length) { deleting = true; delay = 2200; }
+  else if (deleting && ci < 0) { deleting = false; ri = (ri + 1) % roles.length; ci = 0; delay = 400; }
+  setTimeout(typeRole, delay);
+}
+typeRole();
+
+/* ── Counter animation ── */
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseFloat(el.dataset.target);
+      const isDecimal = el.dataset.decimal === 'true';
+      const duration = 1400;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = eased * target;
+        el.textContent = isDecimal ? val.toFixed(2) : Math.floor(val) + (target >= 100 ? '+' : '');
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      counterObs.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.metric-num').forEach(el => counterObs.observe(el));
+
+/* ── Scroll reveal ── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const siblings = [...entry.target.parentElement.querySelectorAll('.reveal:not(.visible)')];
+      const idx = siblings.indexOf(entry.target);
+      setTimeout(() => entry.target.classList.add('visible'), idx * 80);
+      revealObs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+</script>
 </body>
 </html>
